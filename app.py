@@ -1,11 +1,19 @@
+
 """Streamlit interface for the Week 3 single-agent project."""
+
 import streamlit as st
 from dotenv import load_dotenv
 
 from src.agent import AgentError, SingleAgent
 
 load_dotenv()
-st.set_page_config(page_title="Week 3 | Single Agent with Tools", page_icon="🤖", layout="centered")
+
+st.set_page_config(
+    page_title="Week 3 | Single Agent with Tools",
+    page_icon="🤖",
+    layout="centered",
+)
+
 st.title("🤖 Single Agent with Tools")
 st.caption("Week 3 internship task · One Gemini agent with three callable tools")
 
@@ -25,8 +33,14 @@ for message in st.session_state.messages:
         st.markdown(message["content"])
 
 prompt = st.chat_input("Ask something, e.g. Calculate (125 * 8) / 5")
+
 if prompt:
-    st.session_state.messages.append({"role": "user", "content": prompt})
+    history = st.session_state.messages.copy()
+
+    st.session_state.messages.append(
+        {"role": "user", "content": prompt}
+    )
+
     with st.chat_message("user"):
         st.markdown(prompt)
 
@@ -34,15 +48,22 @@ if prompt:
         with st.spinner("Thinking and using tools when needed..."):
             try:
                 agent = SingleAgent()
-                answer = agent.ask(prompt)
+                answer = agent.ask(prompt, history=history)
                 st.markdown(answer)
+
             except (AgentError, ValueError) as exc:
                 answer = f"**Error:** {exc}"
                 st.error(answer)
+
             except Exception:
-                answer = "**Unexpected error:** Please check your setup and try again."
+                answer = (
+                    "**Unexpected error:** Please check your setup and try again."
+                )
                 st.error(answer)
-    st.session_state.messages.append({"role": "assistant", "content": answer})
+
+    st.session_state.messages.append(
+        {"role": "assistant", "content": answer}
+    )
 
 if st.session_state.messages:
     if st.button("Clear conversation"):

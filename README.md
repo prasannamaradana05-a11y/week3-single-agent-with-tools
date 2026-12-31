@@ -1,19 +1,22 @@
+
 # Single Agent Creation with Tools — Week 3
 
 A small, runnable single-agent application built with Python, Google Gemini, and Streamlit. The agent decides when to call a tool, receives the tool result, and then produces a user-facing answer.
 
 ## Features
 
-- **One agent:** a single Gemini-powered agent handles each user request.
-- **Tool calling:** the agent can call three Python tools:
+- **One agent:** A single Gemini-powered agent handles user requests.
+- **Tool calling:** The agent can call three Python tools:
   1. `calculator` — safe arithmetic with parentheses.
   2. `get_current_datetime` — current local date and time.
   3. `count_words` — counts whitespace-separated words.
-- **Controlled execution:** tool names are allow-listed; unknown tools are rejected.
-- **Input validation:** empty and oversized prompts are rejected.
-- **Error handling:** API, tool, and step-limit failures produce useful messages.
+- **Controlled execution:** Tool names are allow-listed; unknown tools are rejected.
+- **Input validation:** Empty and oversized prompts are rejected.
+- **Security:** Restricted calculator operations, numeric limits, and expression complexity checks.
+- **Error handling:** API errors are handled with user-friendly messages; tool and step-limit failures are handled safely.
+- **Conversation memory:** Previous chat messages are passed to Gemini as context, allowing the agent to remember earlier conversation details.
 - **Simple UI:** Streamlit chat interface with conversation history and a clear button.
-- **Tests:** unit tests cover normal cases and invalid calculator input.
+- **Tests:** 10 unit tests cover normal operations and invalid calculator inputs.
 
 ## Architecture
 
@@ -25,6 +28,8 @@ Streamlit Chat UI (app.py)
   |
   v
 SingleAgent (src/agent.py)
+  |
+  +---- Previous conversation history
   |
   +---- Gemini model decides whether a tool is needed
   |
@@ -106,6 +111,8 @@ Streamlit will print a local URL, usually `http://localhost:8501`.
 - `What is the current date and time?`
 - `Count the words in: Tool calling lets an agent use external functions.`
 - `First calculate 45 * 12, then explain the result.`
+- `My name is Prasanna.`
+- `What is my name?`
 
 The agent chooses whether to call a tool based on the request. For prompts that do not require a tool, it can answer directly.
 
@@ -116,6 +123,21 @@ python -m unittest discover -s tests -v
 ```
 
 Tests for deterministic Python tools do not require an API key or an internet connection.
+
+### Latest test results
+
+All 10 unit tests passed successfully.
+
+- Calculator: 7 tests
+- Word counter: 2 tests
+- Date and time: 1 test
+
+Additional validation:
+
+- `python -m compileall -q .` — successful.
+- `python -m pip check` — no broken requirements found.
+- Streamlit application — launched and tested successfully.
+- Conversation memory — tested successfully with previous-message context.
 
 ## Project structure
 
@@ -138,15 +160,20 @@ week3_single_agent_with_tools/
 
 - The calculator parses a restricted arithmetic syntax with Python's AST. It does not use `eval()` or execute arbitrary Python code.
 - Only the three declared tool functions can be called.
+- Calculator rejects Boolean values, excessively large numbers, and overly complex expressions.
+- The calculator limits expression length and exponent magnitude.
 - The agent has a maximum of six model/tool cycles per request to avoid an unbounded loop.
 - API keys are loaded from environment variables and are not hard-coded.
+- API errors are handled without displaying raw exception details to the user.
 - Tool errors are returned as results instead of crashing the application.
+- Conversation history passes up to the previous 20 messages as context to Gemini.
 
 ## Limitations
 
 - The model requires an internet connection and a valid Gemini API key.
 - The agent uses only the three tools listed above; it does not browse the web or access local files.
 - The date/time tool uses the machine's local timezone.
+- Conversation history is maintained within the current Streamlit session.
 - Model output and tool selection can vary between runs.
 
 ## Submission checklist
@@ -156,5 +183,6 @@ week3_single_agent_with_tools/
 - [ ] Run the unit tests.
 - [ ] Launch the Streamlit app.
 - [ ] Try each of the three tools from the chat UI.
-- [ ] Capture screenshots of successful tool calls if the internship portal requests evidence.
-- [ ] Submit the ZIP and any separately requested screenshots or repository URL.
+- [ ] Test conversation memory.
+- [ ] Verify that `.env` and virtual environment folders are not committed.
+- [ ] Submit the GitHub repository URL.
