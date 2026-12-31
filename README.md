@@ -87,7 +87,7 @@ Open `.env` and replace the placeholder with your own key:
 
 ```env
 GOOGLE_API_KEY=your_actual_key_here
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 Do not share or commit `.env`. The `.gitignore` file excludes it.
